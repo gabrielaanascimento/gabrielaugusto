@@ -1,0 +1,153 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. Navegação Principal (navigation.ts)
+model NavLink {
+  id        String   @id @default(uuid())
+  label     String
+  href      String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// 2. Sobre e Dados Pessoais (about.ts)
+model AboutInfo {
+  id             String   @id @default(uuid())
+  name           String
+  role           String
+  location       String
+  email          String
+  phone          String
+  linkedin       String
+  github         String
+  terminalPrompt String
+  terminalOutput String[]
+  bio            String
+  createdAt      DateTime @default(now())
+}
+
+// 3. Seção de Expertise / Áreas Principais (expertise.ts)
+model Expertise {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  link        String
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// 4. Páginas Detalhadas por Área (areasData.ts)
+model Area {
+  id           String    @id @default(uuid())
+  slug         String    @unique
+  title        String
+  badge        String
+  description  String
+  technologies String[]
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  githubUrl   String?
+  tag         String
+  areaSlug    String
+  techs       String[]
+  area        Area     @relation(fields: [areaSlug], references: [slug], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+// 5. Projetos de Engenharia Mecânica (engineering.ts / engineeringCatalog.ts)
+model EngineeringProject {
+  id           String   @id @default(uuid())
+  code         String?  // Código opcional (ex: "ENG.01", "2.3")
+  title        String
+  description  String
+  category     String   // Ex: "Estruturas e Resistência dos Materiais", "Mecânica dos Fluidos e Aerodinâmica"
+  software     String[] // Ex: ["Autodesk Inventor", "Ansys FEA", "SimScale"]
+  mediaType    String   @default("cad") // "cad" | "fea" | "cfd" | "video" | "3d" | "sim" | "app" | "iot"
+  status       String   @default("Concluído") // "Planejado" | "Em Desenvolvimento" | "Concluído"
+  deliverables String?  // Entregáveis técnicos (ex: "Modelo CAD 3D, Memorial de Cálculo, Malha FEA")
+  imageUrl     String?
+  videoUrl     String?
+  repoUrl      String?
+  featured     Boolean  @default(false)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+// 6. Projetos de Software (software.ts)
+model SoftwareProject {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  category    String?
+  bannerText  String
+  tags        String[]
+  projectUrl  String?
+  githubUrl   String?
+  createdAt   DateTime @default(now())
+}
+
+// 7. Sistemas Embarcados & IoT (iot.ts)
+model IoTSection {
+  id          String   @id @default(uuid())
+  badge       String
+  title       String
+  description String
+  tags        String[]
+  createdAt   DateTime @default(now())
+}
+
+// 8. Iniciações Científicas & Pesquisa Aplicada (ICs)
+model ScientificInitiation {
+  id          String   @id @default(uuid())
+  title       String
+  badge       String   @default("IC • IFSP") // Ex: "PIBIC • CNPq", "IC • IFSP", "FAPESP"
+  institution String   @default("IFSP – Campus Itaquaquecetuba")
+  advisor     String?  // Orientador(a)
+  agency      String?  // Agência de fomento (CNPq, FAPESP, Voluntária, etc.)
+  period      String?  // Ex: "2026 – Atual"
+  status      String   @default("Em andamento") // "Em andamento" | "Concluída" | "Planejamento"
+  description String
+  results     String?  // Resultados principais, métricas ou publicações
+  tags        String[] // Ex: ["FEA", "Compósitos", "Python"]
+  articleUrl  String?  // Link para artigo, banner ou relatório PDF
+  repoUrl     String?  // Link para repositório de código/simulações
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model SoftwareSkill {
+  id        String             @id @default(uuid())
+  name      String             @unique
+  level     String? // Opcional, caso queira guardar nível futuramente
+  groupId   String
+  group     SoftwareSkillGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt DateTime           @default(now())
+}
+
+model SoftwareSkillGroup {
+  id        String          @id @default(uuid())
+  category  String          @unique
+  skills    SoftwareSkill[]
+  order     Int             @default(0)
+  createdAt DateTime        @default(now())
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  content   String
+  createdAt DateTime @default(now())
+}
